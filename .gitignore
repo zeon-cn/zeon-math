@@ -6,6 +6,9 @@
 __pycache__/
 *.py[cod]
 
+# DSH 会话状态
+/.dsh/
+
 # 编辑器 / 系统
 .DS_Store
 *.swp
