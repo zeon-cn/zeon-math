@@ -1,0 +1,11 @@
+# 构建产物（保留视觉回归基准）
+/build/*
+!/build/baseline/
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+
+# 编辑器 / 系统
+.DS_Store
+*.swp

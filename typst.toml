@@ -1,0 +1,5 @@
+[package]
+name = "zeon-math"
+version = "1.0.0"
+entrypoint = "lib.typ"
+compiler = "0.15.1"
