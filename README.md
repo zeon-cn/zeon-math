@@ -1,4 +1,4 @@
-# zeon-math 1.0
+# zeon-math 1.0.1
 
 面向中文数学教材的 Typst 模板。它把页面、字号、间距、编号、书眉、定理与练习等
 排版决定收拢到一份配置里，并用一组语义化的组件组织正文；作者只写内容，需要调整
@@ -10,6 +10,11 @@
   New Computer Modern Math / Sarasa Mono SC
 - 构建：`typst compile main.typ build/main.pdf`
 - 校验：`tools/verify.sh`（编译、诊断、页数、字体白名单与逐页像素/文字比对）
+
+## 版本
+
+- 1.0.1：修复无编号章中 `#section` / `#subsection` 报错；修复只有节标题的页面丢失书眉；无编号节起始页回退到章名。
+- 1.0：首个版本。
 
 ## 快速开始
 
