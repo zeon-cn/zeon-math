@@ -28,10 +28,14 @@
   let page = here().page()
   let odd = calc.odd(page)
 
-  let blank = query(content-selectors).all(e => e.location().page() != page)
-  if blank { return }
-
   let entries = query(<outline-entry>)
+  // 空白页由 pagebreak(to: "odd") 自动补出，没有正文元素，也没有结构登记。
+  // 节标题渲染成块而不是 heading，所以“只有节标题的页面”不能只看正文元素，
+  // 否则会被误判为空白页，连页码一起丢掉。
+  let blank = query(content-selectors).all(e => e.location().page() != page)
+  let structural = entries.all(e => e.location().page() != page)
+  if blank and structural { return }
+
   let chapter = entries
     .filter(e => e.value.level == 1 and e.location().page() <= page)
     .last(default: none)
@@ -44,7 +48,9 @@
       and e.location().page() <= page
   )
   let latest-section = sections.last(default: none)
-  let section-here = sections.any(e => e.location().page() == page)
+  // 只有编号节的起始页隐藏标题（节号与标题就在正文里）；无编号节没有可显示的
+  // 节号，应回退到章名，否则奇数页会只剩页码。
+  let section-here = sections.any(e => e.location().page() == page and e.value.number != none)
 
   if chapter != none and chapter.location().page() == page and chapter.value.background {
     return

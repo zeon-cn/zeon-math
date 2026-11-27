@@ -60,6 +60,27 @@
 }
 
 // ── 节 ────────────────────────────────────────────────────────────────────
+// 无编号节的版式：左侧竖线，无节号。无编号章里的编号节也降级到这里。
+#let unnumbered-section(title, toc: true, running: true) = context {
+  record-outline-entry(2, title, number: none, matter: chapter-matter.get(), toc: toc, running: running)
+
+  block(
+    above: rhythm.before("section"),
+    below: rhythm.after("section"),
+    breakable: false,
+    inset: (y: theme.components.section.bar-inset-y),
+    stroke: (left: theme.components.section.bar-width + theme.colors.accent),
+    outset: (left: theme.components.section.bar-outset-left),
+  )[
+    #text(
+      font: theme.fonts.heiti,
+      size: theme.type-scale.section,
+      weight: "semibold",
+      fill: theme.colors.ink,
+    )[#title]
+  ]
+}
+
 // section-heading 是内部原语：running 只给章末单元用，公开的 section 不暴露
 // 页眉开关。作者写 #section[...] 时永远走 running: true 的分支。
 #let section-heading(
@@ -70,7 +91,6 @@
   running: true,
 ) = {
   subsection-counter.update(0)
-  // 计数器 update 放在 context 之外：习题只读它判断当前节是否有编号。
   section-numbered.update(if number == none { 0 } else { 1 })
 
   if break-page {
@@ -78,79 +98,67 @@
       pagebreak(weak: true)
     } else {
       context {
-        if section-counter.get().first() > 0 { pagebreak(weak: true) }
+        // 无编号章里的节没有章号可用，按无编号节排版，按请求分页。
+        if chapter-number.get() == "" or section-counter.get().first() > 0 {
+          pagebreak(weak: true)
+        }
       }
     }
   }
 
   if number == none {
-    context {
-      record-outline-entry(2, title, number: none, matter: chapter-matter.get(), toc: toc, running: running)
-
-      block(
-        above: rhythm.before("section"),
-        below: rhythm.after("section"),
-        breakable: false,
-        inset: (y: theme.components.section.bar-inset-y),
-        stroke: (left: theme.components.section.bar-width + theme.colors.accent),
-        outset: (left: theme.components.section.bar-outset-left),
-      )[
-        #text(
-          font: theme.fonts.heiti,
-          size: theme.type-scale.section,
-          weight: "semibold",
-          fill: theme.colors.ink,
-        )[#title]
-      ]
-    }
+    unnumbered-section(title, toc: toc, running: running)
   } else {
     section-counter.step()
 
     context {
       if chapter-number.get() == "" {
-        panic("section: 无编号章节（序言/前言/导言/后记）中的节不能编号；请改用无编号节（== 标题）。")
-      }
-
-      // 附录与正文的节号模板分开配置：正文用 [numbering].section（或内部
-      // 调用传入的 number），附录用 appendix-section。
-      let number-text = if chapter-kind.get() == "appendix" {
-        numbering(
-          theme.numbering.appendix-section,
-          appendix-counter.get().first(),
-          section-counter.get().first(),
-        )
+        // 无编号章（导论、前言、后记等）中不存在章号：编号节降级为无编号节，
+        // 而不是报错。节计数器已在本节推进，但不再产生节号；习题通过
+        // chapter-numbered 判断当前章无编号，不依赖 section-numbered。
+        unnumbered-section(title, toc: toc, running: running)
       } else {
-        numbering(number, chapter-counter.get().first(), section-counter.get().first())
-      }
-      let first-in-chapter = section-counter.get().first() == 1
-
-      record-outline-entry(2, title, number: number-text, matter: chapter-matter.get(), toc: toc, running: running)
-
-      hanging-heading(
-        text(
-          font: theme.fonts.sans,
-          size: theme.components.section.number-size,
-          weight: "bold",
-          fill: theme.colors.accent,
-          baseline: theme.components.section.number-baseline,
-        )[#number-text],
-        text(
-          font: theme.fonts.heiti,
-          size: theme.type-scale.section,
-          weight: "bold",
-          fill: theme.colors.ink,
-        )[#title],
-        ruled: true,
-        shift: theme.components.section.number-shift,
-        // 章内首节与章带之间用 after.chapter（与章带 below 同值，靠 max 生效）；
-        // 其余编号节落在页顶，before.section 会被分页丢弃。
-        above: if first-in-chapter {
-          rhythm.after("chapter")
+        // 附录与正文的节号模板分开配置：正文用 [numbering].section（或内部
+        // 调用传入的 number），附录用 appendix-section。
+        let number-text = if chapter-kind.get() == "appendix" {
+          numbering(
+            theme.numbering.appendix-section,
+            appendix-counter.get().first(),
+            section-counter.get().first(),
+          )
         } else {
-          rhythm.before("section")
-        },
-        below: rhythm.after("section"),
-      )
+          numbering(number, chapter-counter.get().first(), section-counter.get().first())
+        }
+        let first-in-chapter = section-counter.get().first() == 1
+
+        record-outline-entry(2, title, number: number-text, matter: chapter-matter.get(), toc: toc, running: running)
+
+        hanging-heading(
+          text(
+            font: theme.fonts.sans,
+            size: theme.components.section.number-size,
+            weight: "bold",
+            fill: theme.colors.accent,
+            baseline: theme.components.section.number-baseline,
+          )[#number-text],
+          text(
+            font: theme.fonts.heiti,
+            size: theme.type-scale.section,
+            weight: "bold",
+            fill: theme.colors.ink,
+          )[#title],
+          ruled: true,
+          shift: theme.components.section.number-shift,
+          // 章内首节与章带之间用 after.chapter（与章带 below 同值，靠 max 生效）；
+          // 其余编号节落在页顶，before.section 会被分页丢弃。
+          above: if first-in-chapter {
+            rhythm.after("chapter")
+          } else {
+            rhythm.before("section")
+          },
+          below: rhythm.after("section"),
+        )
+      }
     }
   }
 }
@@ -162,6 +170,30 @@
 ) = section-heading(title, number: theme.numbering.section, toc: toc, break-page: break-page)
 
 // ── 小节 ──────────────────────────────────────────────────────────────────
+// 无编号小节的版式：三角标记，无小节号。无编号章里的编号小节也降级到这里。
+#let unnumbered-subsection(title-content) = {
+  let marker = scale(
+    x: theme.components.subsection.marker-scale-x,
+    y: theme.components.subsection.marker-scale-y,
+    origin: center,
+  )[
+    #text(
+      font: theme.fonts.sans,
+      size: theme.components.subsection.marker-size,
+      fill: theme.colors.accent,
+      baseline: theme.components.subsection.marker-baseline,
+    )[#sym.triangle.filled.r]
+  ]
+
+  hanging-heading(
+    marker,
+    title-content,
+    ruled: false,
+    above: rhythm.before("subsection"),
+    below: rhythm.after("subsection"),
+  )
+}
+
 #let subsection(title, number: theme.numbering.subsection) = {
   let title-content = text(
     font: theme.fonts.heiti,
@@ -171,64 +203,47 @@
   )[#title]
 
   if number == none {
-    let marker = scale(
-      x: theme.components.subsection.marker-scale-x,
-      y: theme.components.subsection.marker-scale-y,
-      origin: center,
-    )[
-      #text(
-        font: theme.fonts.sans,
-        size: theme.components.subsection.marker-size,
-        fill: theme.colors.accent,
-        baseline: theme.components.subsection.marker-baseline,
-      )[#sym.triangle.filled.r]
-    ]
-
-    hanging-heading(
-      marker,
-      title-content,
-      ruled: false,
-      above: rhythm.before("subsection"),
-      below: rhythm.after("subsection"),
-    )
+    unnumbered-subsection(title-content)
   } else {
     subsection-counter.step()
 
     context {
       if chapter-number.get() == "" {
-        panic("subsection: 无编号章节中的小节不能编号；请改用无编号小节（=== 标题）。")
-      }
-
-      let index = subsection-counter.get().first()
-      let number-text = if chapter-kind.get() == "appendix" {
-        numbering(
-          theme.numbering.appendix-subsection,
-          appendix-counter.get().first(),
-          section-counter.get().first(),
-          index,
-        )
+        // 无编号章（导论、前言、后记等）中不存在章号：编号小节降级为无编号
+        // 小节，而不是报错。
+        unnumbered-subsection(title-content)
       } else {
-        numbering(
-          number,
-          chapter-counter.get().first(),
-          section-counter.get().first(),
-          index,
+        let index = subsection-counter.get().first()
+        let number-text = if chapter-kind.get() == "appendix" {
+          numbering(
+            theme.numbering.appendix-subsection,
+            appendix-counter.get().first(),
+            section-counter.get().first(),
+            index,
+          )
+        } else {
+          numbering(
+            number,
+            chapter-counter.get().first(),
+            section-counter.get().first(),
+            index,
+          )
+        }
+
+        hanging-heading(
+          text(
+            font: theme.fonts.sans,
+            size: theme.components.subsection.number-size,
+            weight: "semibold",
+            fill: theme.colors.accent,
+          )[#number-text],
+          title-content,
+          ruled: false,
+          shift: theme.components.subsection.number-shift,
+          above: rhythm.before("subsection"),
+          below: rhythm.after("subsection"),
         )
       }
-
-      hanging-heading(
-        text(
-          font: theme.fonts.sans,
-          size: theme.components.subsection.number-size,
-          weight: "semibold",
-          fill: theme.colors.accent,
-        )[#number-text],
-        title-content,
-        ruled: false,
-        shift: theme.components.subsection.number-shift,
-        above: rhythm.before("subsection"),
-        below: rhythm.after("subsection"),
-      )
     }
   }
 }
