@@ -308,6 +308,15 @@ number-gap    = 0.5         # em
 number-column = 1.5         # em
 number-size   = 0.85        # em
 
+# ── 参考文献 ────────────────────────────────────────────────────────────────
+[components.bibliography]    # 单位：em（size 为相对正文字号的倍数）
+size          = 0.95         # 比正文小、比脚注（0.9）大
+leading       = 1.35         # 行距
+entry-spacing = 0.6          # 条目之间的额外间距
+number-column = 2.5          # 编号列宽；[1] 靠右，左侧自然留白
+number-gap    = 0.75         # 编号列与条目正文的间距
+inset-x       = 1.5          # 整块左右各缩进，形成比正文窄的版心
+
 # ── 行内标记 ────────────────────────────────────────────────────────────────
 [components.inline]
 highlight-pad = 0.25        # em

@@ -212,6 +212,13 @@ Typst 的 `leading` 是**行盒之外的额外空隙**（不是 CSS 行高），
 
 `theme.typ` 会校验配置：**缺键或拼错键会直接报错**，不会静默回退。
 
+参考文献用 `#bibliography` 排条目，标题由无编号后置章提供（如
+`#afterword[参考文献]` + `#bibliography(..., title: none)`）。条目样式在
+`[components.bibliography]`：`size` 是相对正文字号的倍数，默认 `0.95`，介于正文
+与脚注（`0.9`）之间；`number-column` / `number-gap` 控制数字制编号的列宽与编号
+后的间距；`inset-x` 让整块左右各缩进，形成比正文窄的版心；`leading` /
+`entry-spacing` 控制行距与条目间距。作者—年份制没有编号，`number-*` 不参与。
+
 `[numbering]` 里 `section` / `subsection` 是正文章节号，附录用
 `appendix-section` / `appendix-subsection`；改 `chapter` / `appendix` 的编号风格时，
 这几组要一起改。节号只由配置决定，`#section` 不接受逐次覆盖；习题与复习题的标题

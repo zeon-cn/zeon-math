@@ -89,9 +89,10 @@
 
 #let c = conf.components
 #check("components", c, (
-  "radius", "cover", "list", "table", "figure", "footnote", "inline", "raw", "math",
-  "header", "hanging-heading", "part", "chapter", "toc", "section", "subsection",
-  "callout", "statement", "process", "practice", "question", "choice", "code", "answer",
+  "radius", "cover", "list", "table", "figure", "footnote", "bibliography",
+  "inline", "raw", "math", "header", "hanging-heading", "part", "chapter", "toc",
+  "section", "subsection", "callout", "statement", "process", "practice",
+  "question", "choice", "code", "answer",
 ))
 
 // ── 组件子段校验 ────────────────────────────────────────────────────────────
@@ -101,6 +102,9 @@
 #check("components.footnote", c.footnote, (
   "rule-length", "rule-tint", "rule-gap", "entry-gap", "entry-leading",
   "entry-spacing", "number-gap", "number-column", "number-size",
+))
+#check("components.bibliography", c.bibliography, (
+  "size", "leading", "entry-spacing", "number-column", "number-gap", "inset-x",
 ))
 #check("components.inline", c.inline, ("highlight-pad",))
 #check("components.raw", c.raw, ("size", "padding"))
@@ -412,6 +416,14 @@
       number-gap: em(c.footnote.number-gap),
       number-column: em(c.footnote.number-column),
       number-size: em(c.footnote.number-size),
+    ),
+    bibliography: (
+      size: em(c.bibliography.size),
+      leading: em(c.bibliography.leading),
+      entry-spacing: em(c.bibliography.entry-spacing),
+      number-column: em(c.bibliography.number-column),
+      number-gap: em(c.bibliography.number-gap),
+      inset-x: em(c.bibliography.inset-x),
     ),
     inline: (highlight-pad: em(c.inline.highlight-pad)),
     raw: (
