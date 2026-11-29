@@ -10,6 +10,7 @@
 #import "structure.typ": chapter
 #import "sections.typ": section-heading, subsection, minor-heading
 #import "inline.typ": inline-rules, math-rules
+#import "bibliography.typ": bibliography-rules
 #import "media.typ": table-rules, figure-rules
 #import "code.typ": code-rules
 
@@ -35,10 +36,12 @@
 #let book(body) = page-rules(
   heading-rules(
     inline-rules(
-      table-rules(
-        figure-rules(
-          code-rules(
-            math-rules(body)
+      bibliography-rules(
+        table-rules(
+          figure-rules(
+            code-rules(
+              math-rules(body)
+            )
           )
         )
       )
