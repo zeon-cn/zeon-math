@@ -106,6 +106,12 @@
 #check("components.bibliography", c.bibliography, (
   "size", "leading", "entry-spacing", "number-column", "number-gap", "inset-x",
 ))
+if c.bibliography.entry-spacing <= c.bibliography.leading {
+  panic(
+    "theme: [components.bibliography] entry-spacing (" + str(c.bibliography.entry-spacing)
+      + ") must be greater than leading (" + str(c.bibliography.leading) + ")",
+  )
+}
 #check("components.inline", c.inline, ("highlight-pad",))
 #check("components.raw", c.raw, ("size", "padding"))
 #check("components.math", c.math, (

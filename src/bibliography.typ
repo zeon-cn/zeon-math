@@ -14,6 +14,8 @@
 #let bibliography-rules(body) = {
   show bibliography: it => {
     set text(size: theme.components.bibliography.size)
+    // entry-spacing 是条目之间的最终段距，必须大于 leading；
+    // 两者反过来时，条目之间会比行间还紧，整段挤成一块。
     set par(
       leading: theme.components.bibliography.leading,
       spacing: theme.components.bibliography.entry-spacing,

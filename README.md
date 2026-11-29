@@ -217,7 +217,7 @@ Typst 的 `leading` 是**行盒之外的额外空隙**（不是 CSS 行高），
 `[components.bibliography]`：`size` 是相对正文字号的倍数，默认 `0.95`，介于正文
 与脚注（`0.9`）之间；`number-column` / `number-gap` 控制数字制编号的列宽与编号
 后的间距；`inset-x` 让整块左右各缩进，形成比正文窄的版心；`leading` /
-`entry-spacing` 控制行距与条目间距。作者—年份制没有编号，`number-*` 不参与。
+`entry-spacing` 控制条目间的最终段距，必须大于 `leading`（行间额外空隙），否则条目会挤成一段。作者—年份制没有编号，`number-*` 不参与。
 
 `[numbering]` 里 `section` / `subsection` 是正文章节号，附录用
 `appendix-section` / `appendix-subsection`；改 `chapter` / `appendix` 的编号风格时，
