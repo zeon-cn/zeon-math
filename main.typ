@@ -1,4 +1,4 @@
-#import "lib.typ": *
+#import "template/lib.typ": *
 #show: book
 
-#include "example.typ"
+#include "template/example.typ"

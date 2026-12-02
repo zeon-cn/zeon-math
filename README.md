@@ -1,11 +1,12 @@
-# zeon-math 1.0.1
+# zeon-math 1.1.0
 
 面向中文数学教材的 Typst 模板。它把页面、字号、间距、编号、书眉、定理与练习等
 排版决定收拢到一份配置里，并用一组语义化的组件组织正文；作者只写内容，需要调整
 风格时改配置，不必在正文里做局部补丁。
 
 - Typst 0.15.1
-- 包名：`zeon-math`（包清单见 `typst.toml`，entrypoint 为 `lib.typ`）
+- 包名：`zeon-math`（包清单见 `typst.toml`，entrypoint 为 `template/lib.typ`）
+- 安装：`typst init @local/zeon-math:1.1.0 项目名`（本地包，见「安装与快速开始」）
 - 字体依赖：Source Han Serif SC / Source Serif 4 / Source Han Sans SC / Roboto /
   New Computer Modern Math / Sarasa Mono SC
 - 构建：`typst compile main.typ build/main.pdf`
@@ -13,10 +14,26 @@
 
 ## 版本
 
+- 1.1.0：支持 `typst init`。`typst.toml` 新增 `[template]`；模板源文件（`lib.typ`、`config.toml`、`src/`、起始 `main.typ` 与样书 `example.typ`）统一收进 `template/`，初始化后得到一个自带全部源码、可独立编译与改配置的书稿项目。
 - 1.0.1：修复无编号章中 `#section` / `#subsection` 报错；修复只有节标题的页面丢失书眉；无编号节起始页回退到章名。
 - 1.0：首个版本。
 
-## 快速开始
+## 安装与快速开始
+
+模板以本地包安装：把仓库放到 Typst 的本地包目录
+（Windows 为 `%APPDATA%\typst\packages\local\zeon-math\1.1.0`，macOS/Linux 为
+`~/.local/share/typst/packages/local/zeon-math/1.1.0`），然后：
+
+```bash
+typst init @local/zeon-math:1.1.0 mybook
+cd mybook
+typst compile main.typ
+```
+
+`typst init` 会把 `template/` 整份复制到 `mybook/`：`lib.typ`、`config.toml`、`src/`
+和起始 `main.typ` 都成为项目自己的文件，之后编写不再依赖已安装的包，也不会被包的
+后续版本覆盖。先在 `config.toml` 里改书名、著者与版式，再照下面的骨架写正文；
+`example.typ` 是随项目复制的完整样书，可以随时参考或整份改写：
 
 ```typst
 #import "lib.typ": *
@@ -63,9 +80,10 @@
 
 ## 样书：使用说明与排版示例
 
-`example.typ` 是随模板分发的样书《使用说明与排版示例》的源文件，共 69 页。它既是
-模板的使用手册，也是组件图鉴：段落与多级列表、行内与行间公式、定理与证明、例题与
-解答、注记与练习、三线表与插图、代码块、节末习题、章末单元与参考答案都能在书中找到实例。
+`template/example.typ`（`typst init` 之后位于项目根目录的 `example.typ`）是随模板
+分发的样书《使用说明与排版示例》的源文件，共 69 页。它既是模板的使用手册，也是组件
+图鉴：段落与多级列表、行内与行间公式、定理与证明、例题与解答、注记与练习、三线表与
+插图、代码块、节末习题、章末单元与参考答案都能在书中找到实例。
 
 这份样书只使用 `lib.typ` 的公开 API，可以直接复制、删改，作为自己书稿的起点。
 
@@ -73,34 +91,38 @@
 
 ```
 .
-├── main.typ            # 入口：套用全书样式并包含书稿
-├── lib.typ             # 唯一公共门面（作者只 import 它）
-├── config.toml         # 全部设计参数（唯一配置源）
-├── example.typ         # 样书正文（使用说明与模板展示）
-├── tools/              # 视觉回归：verify.sh / pixdiff.py / fontcheck.py / png.py
-└── src/
-    ├── theme.typ       # 唯一换算层：config → 带单位令牌（含配置校验）
-    ├── rhythm.typ      # 唯一的外部垂直间距出口
-    ├── numbering.typ   # 计数器、状态、结构登记、印刷页码
-    ├── page.typ        # 页面设置与书眉
-    ├── book.typ        # 全书组合：页面 + 全局 show/set 规则
-    ├── structure.typ   # 篇、章、附录、前置/后置章节
-    ├── sections.typ    # 节、小节、四级小标题
-    ├── exercises.typ   # 小结、复习题、习题
-    ├── toc.typ         # 目录
-    ├── panels.typ      # 注记 / 命题 / 过程三类框式环境
-    ├── questions.typ   # 题目列表机制 + 题目/小问
-    ├── choices.typ     # 选择题选项，按可用宽度自适应分栏
-    ├── practice.typ    # 练习框
-    ├── answers.typ     # 答案收集与答案区排版
-    ├── code.typ        # 代码块与行内代码
-    ├── media.typ       # 三线表与图/题注
-    ├── inline.typ      # 行内标记 + 行内/数学全局规则
-    └── cover.typ       # 封面、扉页；横向度量读配置，纵向版式与美术数据留在这里
+├── typst.toml          # 包清单：[package] 与 [template]
+├── main.typ            # 仓库自用入口：套用全书样式并包含样书
+├── template/           # typst init 时整份复制的模板
+│   ├── main.typ        # 起始书稿（初始化后的入口）
+│   ├── lib.typ         # 唯一公共门面（作者只 import 它）
+│   ├── config.toml     # 全部设计参数（唯一配置源）
+│   ├── example.typ     # 样书正文（使用说明与模板展示）
+│   └── src/
+│       ├── theme.typ   # 唯一换算层：config → 带单位令牌（含配置校验）
+│       ├── rhythm.typ  # 唯一的外部垂直间距出口
+│       ├── numbering.typ # 计数器、状态、结构登记、印刷页码
+│       ├── page.typ    # 页面设置与书眉
+│       ├── book.typ    # 全书组合：页面 + 全局 show/set 规则
+│       ├── structure.typ # 篇、章、附录、前置/后置章节
+│       ├── sections.typ  # 节、小节、四级小标题
+│       ├── exercises.typ # 小结、复习题、习题
+│       ├── toc.typ     # 目录
+│       ├── panels.typ  # 注记 / 命题 / 过程三类框式环境
+│       ├── questions.typ # 题目列表机制 + 题目/小问
+│       ├── choices.typ # 选择题选项，按可用宽度自适应分栏
+│       ├── practice.typ # 练习框
+│       ├── answers.typ # 答案收集与答案区排版
+│       ├── code.typ    # 代码块与行内代码
+│       ├── media.typ   # 三线表与图/题注
+│       ├── inline.typ  # 行内标记 + 行内/数学全局规则
+│       └── cover.typ   # 封面、扉页；横向度量读配置，纵向版式与美术数据留在这里
+└── tools/              # 视觉回归：verify.sh / pixdiff.py / fontcheck.py / png.py
 ```
 
-依赖方向：`config → theme → rhythm / numbering → 组件 → book → lib`。
-组件之间只允许单向引用；`lib.typ` 只做导出，不含逻辑。
+`template/` 内部的依赖方向：`config → theme → rhythm / numbering → 组件 → book → lib`。
+组件之间只允许单向引用；`lib.typ` 只做导出，不含逻辑。仓库根目录的 `main.typ` 只把
+样式套在 `template/example.typ` 上，用于跑样书与视觉回归。
 
 ## 公开 API
 
@@ -167,7 +189,7 @@ A/B 组」重新编号排版。`answer` 也支持变参 `#answer([答案1], [答
 
 ## 间距模型（读这一节就够）
 
-1. **所有外部垂直间距只来自 `src/rhythm.typ`**。组件写
+1. **所有外部垂直间距只来自 `template/src/rhythm.typ`**。组件写
    `block(above: rhythm.before("panel"), below: rhythm.after("panel"))`，
    不再自己写数值、不用 `v()`、不拿 `inset` 当外边距。
 2. 配置里的 `[rhythm]` 全是**最终间隙**，不是增量；Typst 相邻块之间取较大者，
@@ -185,7 +207,7 @@ A/B 组」重新编号排版。`answer` 也支持变参 `#answer([答案1], [答
 
 `[text]` 的 `line-gap` 与 `paragraph-gap` 都是“正文字号的倍数”：
 Typst 的 `leading` 是**行盒之外的额外空隙**（不是 CSS 行高），`paragraph-gap`
-是段间距。两者共同决定正文节奏，改之前先读 `src/rhythm.typ` 顶部注释。
+是段间距。两者共同决定正文节奏，改之前先读 `template/src/rhythm.typ` 顶部注释。
 
 `#noindent` 只用来处理一种情况：行间公式把原来的自然段从版面上断开，公式之后
 仍然是同一段话的延续，此时取消该段的首行缩进。列表、代码块、图之后的文字在中文
@@ -194,7 +216,7 @@ Typst 的 `leading` 是**行盒之外的额外空隙**（不是 CSS 行高），
 ## 配置
 
 `config.toml` 是唯一配置源，值全是裸数字，单位在每段标题处注明并由
-`src/theme.typ` 显式换算。分组：
+`template/src/theme.typ` 显式换算。分组：
 
 | 节 | 内容 |
 | --- | --- |
@@ -227,7 +249,7 @@ Typst 的 `leading` 是**行盒之外的额外空隙**（不是 CSS 行高），
 ### 封面与扉页的横向度量
 
 封面与扉页的**纵向**是固定美术稿：位置、字号、装饰、44 条波形与渐变都放在
-`src/cover.typ`，作者只需在 `[book]` 里写书名、著者和出版社。**横向**则在
+`template/src/cover.typ`，作者只需在 `[book]` 里写书名、著者和出版社。**横向**则在
 `[components.cover]` 一节：
 
 ```toml
@@ -245,7 +267,7 @@ title     = -0.03
 三条约定：
 
 1. **这些数是“字号倍数”，不是 em。** 封面各行的字号是 56 / 20 / 12pt，而环境
-   字号是正文的 10.5pt；写成 em 就等于让 20pt 的副标题去乘 10.5pt。`src/cover.typ`
+   字号是正文的 10.5pt；写成 em 就等于让 20pt 的副标题去乘 10.5pt。`template/src/cover.typ`
    在拿到每一行的 `size` 之后才相乘，倍数与字号因此始终绑在一起。
 2. **字距、间隙、光学对齐都按角色给**（`series` / `edition` / `title` / `subtitle` /
    `volume` / `author` / `role` / `publisher`），`0` 表示不加字距。著者行的字距与
