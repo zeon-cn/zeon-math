@@ -79,7 +79,7 @@
   "appendix-prefix", "definition", "axiom", "theorem", "proposition", "lemma",
   "corollary", "example", "approach", "solution", "proof", "note",
   "tip", "caution", "practice", "chapter-summary", "review-questions",
-  "exercises", "figure", "table", "code", "contents",
+  "exercises", "figure", "table", "code", "contents", "bibliography",
 ))
 #check("numbering", conf.numbering, (
   "part", "chapter", "appendix", "section", "subsection",
@@ -100,9 +100,15 @@
 #check("components.table", c.table, ("inset-x", "inset-y", "leading", "spacing"))
 #check("components.figure", c.figure, ("caption-gap", "caption-leading", "caption-number-gap"))
 #check("components.footnote", c.footnote, (
-  "rule-length", "rule-tint", "rule-gap", "entry-gap", "entry-leading",
-  "entry-spacing", "number-gap", "number-column", "number-size",
+  "clearance", "rule-length", "rule-tint", "rule-gap", "entry-gap",
+  "entry-leading", "entry-spacing", "number-gap", "number-column", "number-size",
 ))
+if c.footnote.clearance < 0 {
+  panic(
+    "theme: [components.footnote] clearance (" + str(c.footnote.clearance)
+      + ") must not be negative",
+  )
+}
 #check("components.bibliography", c.bibliography, (
   "size", "leading", "entry-spacing", "number-column", "number-gap", "inset-x",
 ))
@@ -413,6 +419,7 @@ if c.bibliography.entry-spacing <= c.bibliography.leading {
       caption-number-gap: em(c.figure.caption-number-gap),
     ),
     footnote: (
+      clearance: em(c.footnote.clearance),
       rule-length: mm(c.footnote.rule-length),
       rule-tint: pct(c.footnote.rule-tint),
       rule-gap: em(c.footnote.rule-gap),

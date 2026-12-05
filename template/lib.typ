@@ -12,6 +12,9 @@
 // 设计令牌（作者偶尔需要取颜色、字体，例如在图示里）
 #import "src/theme.typ": theme
 
+// 引用入口：可选手写短引；@key 仍是内建 [n]
+#import "src/cite.typ": cite
+
 // 全书入口
 #import "src/book.typ": book
 #import "src/cover.typ": cover, titlepage
@@ -41,6 +44,9 @@
 #import "src/questions.typ": question, sub-question
 #import "src/choices.typ": choices
 #import "src/answers.typ": answer, answers
+
+// 参考文献（自带“参考文献”后置章与中文语言环境）
+#import "src/bibliography.typ": bibliography
 
 // 表格、代码与行内标记
 #import "src/media.typ": table-top-rule, table-header-rule, table-bottom-rule

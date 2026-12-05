@@ -234,12 +234,21 @@ Typst 的 `leading` 是**行盒之外的额外空隙**（不是 CSS 行高），
 
 `theme.typ` 会校验配置：**缺键或拼错键会直接报错**，不会静默回退。
 
-参考文献用 `#bibliography` 排条目，标题由无编号后置章提供（如
-`#afterword[参考文献]` + `#bibliography(..., title: none)`）。条目样式在
-`[components.bibliography]`：`size` 是相对正文字号的倍数，默认 `0.95`，介于正文
-与脚注（`0.9`）之间；`number-column` / `number-gap` 控制数字制编号的列宽与编号
-后的间距；`inset-x` 让整块左右各缩进，形成比正文窄的版心；`leading` /
-`entry-spacing` 控制条目间的最终段距，必须大于 `leading`（行间额外空隙），否则条目会挤成一段。作者—年份制没有编号，`number-*` 不参与。
+脚注区与正文的距离在 `[components.footnote].clearance`（em，相对正文字号）。
+默认 `0.9`，即正文段距（`[text].paragraph-gap`，默认 `1.5`）的 60%；调大让脚注
+离正文更远，调小则更贴近。`rule-gap` 只管分隔线到脚注正文的距离，不影响正文。
+
+参考文献只需一行
+`#bibliography(path("refs.bib"), style: "gb-7714-2015-numeric")`：
+模板会自动开一个“参考文献”后置章，标题取 `[labels].bibliography`（默认
+“参考文献”），并把 `#set text(lang: "zh")` 限制在参考文献内部；`title: none`
+可以关闭标题。`path(...)` 不能省：Typst 在模板函数内部解析字符串路径时，会相对
+模板文件而不是书稿目录；`path("refs.bib")` 在调用处求值，才能找到书稿的 `.bib`。
+条目样式在 `[components.bibliography]`：`size` 是相对正文字号的
+倍数，默认 `0.95`，介于正文与脚注（`0.9`）之间；`number-column` / `number-gap`
+控制数字制编号的列宽与编号后的间距；`inset-x` 让整块左右各缩进，形成比正文窄的
+版心；`leading` / `entry-spacing` 控制条目间的最终段距，必须大于 `leading`
+（行间额外空隙），否则条目会挤成一段。作者—年份制没有编号，`number-*` 不参与。
 
 `[numbering]` 里 `section` / `subsection` 是正文章节号，附录用
 `appendix-section` / `appendix-subsection`；改 `chapter` / `appendix` 的编号风格时，

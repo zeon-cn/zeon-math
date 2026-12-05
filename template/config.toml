@@ -56,7 +56,7 @@ height = 260
 inside  = 30
 outside = 28
 top     = 24
-bottom  = 22
+bottom  = 20
 
 # ── 正文 ────────────────────────────────────────────────────────────────────
 [text]                       # size 为 pt；其余为“正文字号的倍数”（→ theme 绝对 pt）
@@ -157,6 +157,7 @@ figure   = "图"
 table    = "表"
 code     = "代码"
 contents = "目录"
+bibliography = "参考文献"
 
 # ── 编号格式 ────────────────────────────────────────────────────────────────
 [numbering]                  # 字符串：Typst numbering 模式
@@ -240,7 +241,7 @@ margin = 24                  # mm：封面版心到页边的横向距离
 [components.cover.tracking]  # 字距 = 该行字号 × 本值（0 = 不加字距）
 series    = 0.1
 edition   = 0.1
-title     = 0.15
+title     = 0.06
 subtitle  = 0.06
 volume    = -0.05
 author    = 0
@@ -269,7 +270,7 @@ publisher = 0
 # 扉页与封面共用上面的度量，这里只写差异项（缺的键继承封面）。
 [components.cover.titlepage]
 [components.cover.titlepage.tracking]
-title = 0.3                  # 扉页书名更小、更空，字距比封面宽
+title = 0.1                  # 扉页书名更小、更空，字距比封面宽
 [components.cover.titlepage.gap]
 title-volume = 0.4
 [components.cover.titlepage.optical]
@@ -298,6 +299,7 @@ caption-number-gap = 0.6     # 题注编号 ↔ 题注文字（横向）
 
 # ── 脚注 ────────────────────────────────────────────────────────────────────
 [components.footnote]
+clearance     = 0.9         # em（脚注区 ↔ 正文；0.9 = 段距 1.5 的 60%）
 rule-length   = 24          # mm
 rule-tint     = 60          # %
 rule-gap      = 0.5         # em
@@ -368,7 +370,7 @@ band-pad-top     = 0.5
 band-pad-bottom  = 1
 number-gap       = 1.25
 title-pad-bottom = 1.5
-number-shift     = 0.18     # 水平悬挂修正（正左 inset）
+number-shift     = 0.02     # 水平悬挂修正（正左 inset）
 
 # ── 目录 ────────────────────────────────────────────────────────────────────
 [components.toc]             # 单位：em；标 pt 的键按 pt 读取，勿按 em 归一化
