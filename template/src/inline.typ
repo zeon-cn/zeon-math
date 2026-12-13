@@ -118,7 +118,7 @@
       )
       v(theme.components.footnote.rule-gap)
     },
-    clearance: theme.text.spacing,
+    clearance: theme.components.footnote.clearance,
     gap: theme.components.footnote.entry-gap,
     indent: theme.components.footnote.number-column + theme.components.footnote.number-gap,
   )
