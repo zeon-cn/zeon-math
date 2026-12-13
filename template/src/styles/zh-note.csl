@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<style xmlns="http://purl.org/net/xbiblio/csl" version="1.0" class="note" default-locale="zh-CN" page-range-format="expanded">
+  <info>
+    <title>中文人文社科脚注（zh-humanities-note）</title>
+    <id>https://zeon-cn.github.io/styles/zh-humanities-note</id>
+    <category citation-format="note"/>
+    <category field="generic-base"/>
+    <summary>中文人文社科页下注：无 [M]/[J]，文末书目不编号，书名用《》</summary>
+    <updated>2026-12-08T00:00:00+08:00</updated>
+  </info>
+  <locale>
+    <terms>
+      <term name="ibid">同上</term>
+      <term name="and">、</term>
+      <term name="page" form="short">页</term>
+      <term name="edition" form="short">版</term>
+      <term name="open-quote">《</term>
+      <term name="close-quote">》</term>
+      <term name="open-inner-quote">“</term>
+      <term name="close-inner-quote">”</term>
+    </terms>
+  </locale>
+  <!-- 主要责任者 -->
+  <macro name="author">
+    <names variable="author">
+      <name delimiter="、" and="text">
+        <name-part name="family"/>
+      </name>
+      <substitute>
+        <names variable="editor"/>
+      </substitute>
+    </names>
+  </macro>
+  <!-- 其他责任者（译者） -->
+  <macro name="secondary">
+    <names variable="translator">
+      <name delimiter="、" and="text">
+        <name-part name="family"/>
+      </name>
+      <label form="short" prefix=""/>
+    </names>
+  </macro>
+  <!-- 题名（书名/篇名，用《》） -->
+  <macro name="title">
+    <text variable="title" quotes="true"/>
+  </macro>
+  <!-- 版本项 -->
+  <macro name="edition">
+    <choose>
+      <if is-numeric="edition">
+        <group delimiter=" ">
+          <number variable="edition" form="ordinal"/>
+          <label variable="edition" form="short"/>
+        </group>
+      </if>
+      <else>
+        <text variable="edition"/>
+      </else>
+    </choose>
+  </macro>
+  <!-- 出版项：出版地：出版社，年 -->
+  <macro name="publisher">
+    <group delimiter="，">
+      <group delimiter="：">
+        <text variable="publisher-place"/>
+        <text variable="publisher"/>
+      </group>
+      <date variable="issued" form="numeric" date-parts="year"/>
+    </group>
+  </macro>
+  <!-- 引用位置（supplement 映射为 locator，原样输出） -->
+  <macro name="locator">
+    <text variable="locator"/>
+  </macro>
+  <!-- 参考文献表格式（无编号） -->
+  <macro name="entry-layout">
+    <choose>
+      <if type="article-journal article-magazine" match="any">
+        <group delimiter="，">
+          <group delimiter="：">
+            <text macro="author"/>
+            <text macro="title"/>
+          </group>
+          <group delimiter="，">
+            <text variable="container-title" quotes="true" prefix="载"/>
+            <date variable="issued" form="numeric" date-parts="year"/>
+            <text variable="volume" prefix="第" suffix="卷"/>
+            <text variable="issue" prefix="第" suffix="期"/>
+            <text variable="page" prefix="第" suffix="页"/>
+          </group>
+        </group>
+      </if>
+      <else>
+        <group delimiter="，">
+          <group delimiter="：">
+            <text macro="author"/>
+            <text macro="title"/>
+          </group>
+          <text macro="secondary"/>
+          <text macro="edition"/>
+          <text macro="publisher"/>
+        </group>
+      </else>
+    </choose>
+  </macro>
+  <!-- 脚注中引用的格式 -->
+  <macro name="note-layout">
+    <choose>
+      <if position="ibid-with-locator">
+        <group delimiter="，"><text term="ibid"/><text macro="locator"/></group>
+      </if>
+      <else-if position="ibid">
+        <text term="ibid"/>
+      </else-if>
+      <else-if position="subsequent">
+        <group delimiter="，">
+          <text macro="author"/>
+          <text macro="title"/>
+          <text macro="locator"/>
+        </group>
+      </else-if>
+      <else>
+        <group delimiter="，">
+          <text macro="entry-layout"/>
+          <text macro="locator"/>
+        </group>
+      </else>
+    </choose>
+  </macro>
+  <citation et-al-min="4" et-al-use-first="3">
+    <layout suffix="。">
+      <text macro="note-layout"/>
+    </layout>
+  </citation>
+  <bibliography et-al-min="4" et-al-use-first="3" entry-spacing="0">
+    <sort>
+      <key macro="author"/>
+    </sort>
+    <layout suffix="。">
+      <text macro="entry-layout"/>
+    </layout>
+  </bibliography>
+</style>

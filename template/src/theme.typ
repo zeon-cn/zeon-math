@@ -75,7 +75,7 @@
 #check("", conf, (
   "book", "page", "text", "type-scale", "line-widths",
   "transparency", "fonts", "colors", "labels", "numbering",
-  "rhythm", "components",
+  "citation", "rhythm", "components",
 ))
 
 #check("book", conf.book, (
@@ -108,6 +108,7 @@
   "appendix-section", "appendix-subsection",
   "question", "sub-question", "choice",
 ))
+#check("citation", conf.citation, ("style", "locator", "full"))
 
 #let c = conf.components
 #check("components", c, (
@@ -343,6 +344,8 @@ if c.bibliography.entry-spacing <= c.bibliography.leading {
   labels: conf.labels,
 
   numbering: conf.numbering,
+
+  citation: conf.citation,
 
   rhythm: (
     before: (

@@ -175,6 +175,12 @@ question   = "1."           # 题目编号（练习题号与答案题号共用�
 sub-question = "(a)"        # 小问标记
 choice     = "A"            # 选择题选项标记（A/B/C/D...）
 
+# ── 引用样式预设 ──────────────────────────────────────────────────────────────
+[citation]
+style   = "numeric"   # numeric（讲义/教材，正文用 @key）| note（数学史/人文专著，正文用 #cite）
+locator = false       # 仅 numeric：在 [n] 内附带页码/章节（本地 numeric-locator.csl）
+full    = false       # 文末 bibliography 的 full 默认值；true 会把未引用文献也列入
+
 # ════════════════════════════════════════════════════════════════════════════
 # [rhythm] —— 外部垂直间距（全部是“最终间隙”，不是增量；单位 em）
 #

@@ -7,6 +7,7 @@
 // ============================================================================
 
 #import "theme.typ": theme
+#import "bibliography.typ": citation-text-rules
 
 #let noindent(body) = {
   set par(first-line-indent: 0pt)
@@ -156,7 +157,7 @@
         weight: "semibold",
         fill: theme.colors.accent,
       )[#num],
-      it.note.body,
+      citation-text-rules(it.note.body),
     )
   }
 

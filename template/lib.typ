@@ -12,9 +12,7 @@
 // 设计令牌（作者偶尔需要取颜色、字体，例如在图示里）
 #import "src/theme.typ": theme
 
-// 引用入口：可选手写短引；@key 仍是内建 [n]
-#import "src/cite.typ": cite
-
+// 引用：cite / @key 用 Typst 内建；引用样式由 [citation] 配置预设
 // 全书入口
 #import "src/book.typ": book
 #import "src/cover.typ": cover, titlepage

@@ -277,6 +277,26 @@ clearance = 0.8
 版心；`leading` / `entry-spacing` 控制条目间的最终段距，必须大于 `leading`
 （行间额外空隙），否则条目会挤成一段。作者—年份制没有编号，`number-*` 不参与。
 
+### 引用样式预设
+
+引用样式由 `[citation]` 配置，配合 Typst 内建 `cite` / `@key` / `footnote`：
+
+```toml
+[citation]
+style   = "numeric"   # numeric | note
+locator = false       # 仅 numeric：在 [n] 内附带页码/章节
+full    = false       # 文末是否列出未引用的文献
+```
+
+- `numeric`（默认，讲义/教材）：正文与脚注按语统一用 `@key`，输出上标 `[n]`。
+  需要页码时把 `locator = true`，再写 `@key` 或 `#cite(<key>, supplement: [第 12 页])`，
+  显示 `[n, 第 12 页]`。
+- `note`（数学史/人文专著）：正文写 `#cite(<key>, supplement: [第 12 页])`，
+  由内置的中文脚注样式自动生成页下全引（无 `[M]/[J]`，西文姓氏不大写），
+  重复引用显示“同上”；需要“按语 + 引文”时在 `#footnote[...]` 内写
+  `#cite(<key>, form: "full")`。
+- 自定义：给 `#bibliography(...)` 传 `style: path("xxx.csl")` 覆盖预设。
+
 `[numbering]` 里 `section` / `subsection` 是正文章节号，附录用
 `appendix-section` / `appendix-subsection`；改 `chapter` / `appendix` 的编号风格时，
 这几组要一起改。节号只由配置决定，`#section` 不接受逐次覆盖；习题与复习题的标题
