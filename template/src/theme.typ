@@ -1,7 +1,7 @@
 // ============================================================================
 // theme.typ —— 唯一的换算层
 //
-//   1. 读入 config.toml；
+//   1. 读入 config.default.toml 与 config.toml 并深合并；
 //   2. 用 check() 校验“缺键 / 多余键”，缺了就报可读错误；
 //   3. 把裸数字显式换算成 Typst 的 length / color / ratio；
 //   4. 派生量只算一次（leading = line-gap × size 等）。
@@ -11,7 +11,29 @@
 // [rhythm] 的值也在这一层换算成 em 长度，rhythm.typ 只读 theme.rhythm。
 // ============================================================================
 
-#let conf = toml("../config.toml")
+// ── 配置：模板默认值 + 本书差异 ────────────────────────────────────────────
+// config.default.toml 是模板默认配置（随模板发布，只读参考）；config.toml 是
+// 本书配置，只写要覆盖的键。theme 把后者深合并到前者之上：字典逐层合并，
+// 数组与标量整体替换。默认值只有一份，多本书各自只维护自己的差异。
+#let deep-merge(base, over) = {
+  let out = (:)
+  for (key, value) in base {
+    out.insert(key, value)
+  }
+  for (key, value) in over {
+    let merged = value
+    if key in out and type(out.at(key)) == dictionary and type(value) == dictionary {
+      merged = deep-merge(out.at(key), value)
+    }
+    out.insert(key, merged)
+  }
+  out
+}
+
+#let conf = deep-merge(
+  toml("../config.default.toml"),
+  toml("../config.toml"),
+)
 
 // ── 单位换算（每个值一眼看出单位）──────────────────────────────────────────
 #let pt(v) = v * 1pt

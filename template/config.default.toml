@@ -1,0 +1,512 @@
+# ============================================================================
+# config.default.toml —— 模板默认设计参数（只读参考）
+#
+# 本书要改的值写在同目录的 config.toml 里，只写差异；theme.typ 会把两份深合并：
+# 字典逐层合并，数组与标量整体替换。这里保留完整默认值，便于查键名与单位。
+#
+# 这里只有设计决定；所有裸数字由 src/theme.typ 统一换算成带单位的令牌，
+# 组件代码里不再出现单位换算。模板源码不要读这个文件，只有 theme.typ 读。
+#
+# 单位约定（每段只注一次）：
+#   · mm     — 页面 / 页边距 / 页眉的绝对尺寸与位置
+#   · pt     — 线宽、基线偏移、部分装饰尺寸
+#   · em     — 相对当前字号的长度（组件内边距、字距等）
+#   · "正文字号的倍数" — [text] 下 line-gap / paragraph-gap / indent；
+#               注意 Typst 的 leading 是“行盒之外的额外空隙”，不是行高。
+#   · 比例   — 无单位乘数（*-of-size 为乘字号因子）
+#   · %      — 透明度（“透明度损失量”，93 = 7% 不透明度）、几何缩放
+#   · hex    — 颜色
+#
+# 外部垂直间距全部在 [rhythm]（“最终间隙”，不是增量）。
+# 封面/扉页只把**横向**度量放在这里（[components.cover]）；纵向位置、字号与
+# 波形/渐变美术数据仍是固定版式，留在 src/cover.typ。
+# ============================================================================
+
+# ── 书籍信息 ────────────────────────────────────────────────────────────────
+[book]
+series   = "数学教材排版"
+title    = "书名"
+subtitle = "使用说明与排版示例"
+volume   = "1"        # 字符串：书名后的卷次文本
+edition  = "第二版"
+
+# 多著者：同一 role 合并成一行；不同 role 分行。
+[[book.authors]]
+name = "赵甲"
+role = "著"
+
+[[book.authors]]
+name = "钱乙"
+role = "著"
+
+[[book.authors]]
+name = "孙丙"
+role = "审"
+
+# 多出版社：按序排列，可分别设置字体（艺术字）或 logo 路径。
+[[book.publishers]]
+name = "某某出版集团"
+
+[[book.publishers]]
+name = "某某出版社"
+
+# ── 页面 ────────────────────────────────────────────────────────────────────
+[page]                       # 单位：mm
+width  = 185
+height = 260
+
+[page.margin]                # 单位：mm
+inside  = 30
+outside = 28
+top     = 24
+bottom  = 20
+
+# ── 正文 ────────────────────────────────────────────────────────────────────
+[text]                       # size 为 pt；其余为“正文字号的倍数”（→ theme 绝对 pt）
+size         = 10.5          # 正文字号
+line-gap     = 1.5           # 行盒外额外空隙 = 1.5 × size → par(leading:)
+paragraph-gap = 1.5          # 段距 = 1.5 × size → par(spacing:)
+indent       = 2             # 首行缩进 = 2 × size（约两字宽）
+justify      = true
+
+# ── 字号阶梯 ────────────────────────────────────────────────────────────────
+[type-scale]                 # 单位：em（相对正文字号）
+fine     = 0.8
+small    = 0.9
+normal   = 1
+subhead  = 1.15
+section  = 1.5
+chapter  = 2.5
+part     = 3
+
+# ── 线宽阶梯 ────────────────────────────────────────────────────────────────
+[line-widths]                # 单位：pt
+hair = 0.5
+rule = 1.2
+
+# ── 透明度阶梯 ──────────────────────────────────────────────────────────────
+[transparency]               # 单位：%（透明度损失量，94 = 6% 不透明度）
+table  = 90
+mark   = 88
+leader = 80
+faint  = 55
+
+# ── 字体 ────────────────────────────────────────────────────────────────────
+# songti / heiti 是中文字面，serif / sans 只提供西文字形。混排中文时两者要成对
+# 使用：(sans, heiti) 或 (serif, songti)。只给西文字体时 Typst 会全局回退，
+# 按“字族名最短”挑一套系统字体，连 weight 也一起丢掉。详见 src/theme.typ。
+[fonts]
+songti = "Source Han Serif SC"     # 正文 / CJK 衬线
+serif  = "Source Serif 4"          # 强调（西文斜体）
+heiti  = "Source Han Sans SC"      # 标题 / 环境标签 / CJK 黑体
+sans   = "Roboto"                  # 数字 / 编号 / 页眉 / 目录
+math   = "New Computer Modern Math"
+mono   = "Sarasa Mono SC"
+
+# ── 配色 ────────────────────────────────────────────────────────────────────
+[colors]
+paper       = "#fafafa"      # 页面底色
+ink         = "#1a1a1a"      # 正文墨色
+muted       = "#3f4245"      # 代码块语言标签 / 行号 / 插图标注（辅助小字，仍可读）
+accent      = "#145b63"      # 主色（标题、编号、线条、页眉）
+definition  = "#145b63"      # 定义环境（与 accent 同值，语义独立保留）
+theorem     = "#8a6d1f"
+axiom       = "#a83232"
+lemma       = "#6c5081"
+proposition = "#5f6b3f"
+corollary   = "#5f6b3f"      # 推论（与 proposition 同值，语义独立保留）
+example     = "#3b5aa6"
+process     = "#575086"      # 思路 / 解 / 证明共用
+note        = "#2f5f8f"
+tip         = "#3f6f4a"
+caution     = "#9a5b00"
+practice    = "#1f7a8c"
+
+# 装饰性浅色字（实色）：印刷物不给文字用透明度，篇号/章号直接用浅色。
+# 两值与原来的“半透明叠底”等价：paper 65% 叠在 accent 上 / accent 75% 叠在 paper 上。
+number-on-accent = "#aac2c5"   # 篇号、带底色章的章号
+number-on-paper  = "#4e8389"   # 无底色章的章号
+
+# ── 固定文案 ────────────────────────────────────────────────────────────────
+[labels]
+part-prefix     = "第"
+part-suffix     = "篇"
+chapter-prefix  = "第"
+chapter-suffix  = "章"
+appendix-prefix = "附录"
+
+definition  = "定义"
+axiom       = "公理"
+theorem     = "定理"
+proposition = "命题"
+lemma       = "引理"
+corollary   = "推论"
+
+example  = "例题"
+approach = "思路"
+solution = "解"
+proof    = "证明"
+
+note   = "注记"
+tip    = "提示"
+caution         = "注意"
+
+practice = "练习"
+chapter-summary  = "小结"
+review-questions = "复习题"
+exercises        = "习题"
+
+figure   = "图"
+table    = "表"
+code     = "代码"
+contents = "目录"
+bibliography = "参考文献"
+
+# ── 编号格式 ────────────────────────────────────────────────────────────────
+[numbering]                  # 字符串：Typst numbering 模式
+part       = "一"
+chapter    = "1"
+appendix   = "A"
+section    = "1.1"          # 正文章.节；改 chapter 的风格时这里要成组改
+subsection = "1.1.1"        # 正文章.节.小节
+appendix-section    = "A.1"   # 附录章.节
+appendix-subsection = "A.1.1" # 附录章.节.小节
+question   = "1."           # 题目编号（练习题号与答案题号共用）
+sub-question = "(a)"        # 小问标记
+choice     = "A"            # 选择题选项标记（A/B/C/D...）
+
+# ════════════════════════════════════════════════════════════════════════════
+# [rhythm] —— 外部垂直间距（全部是“最终间隙”，不是增量；单位 em）
+#
+# 只由 src/rhythm.typ 读取，组件不得再写自己的 above/below 数值。
+# 规则：相邻块取两侧显式间距的较大者；显式值覆盖而不叠加段距；v() 只会做加法、
+# inset 属于块内部高度，二者都禁止用来补外边距。分页只丢弃一侧（页顶 above、
+# 页底 below），因此与分页相关的边界保留 before/after 对称命名。
+# ════════════════════════════════════════════════════════════════════════════
+
+[rhythm.before]          # 组件上方 → block(above:)
+section       = 4        # 编号节（不在章首时；落在页顶会被丢弃）
+subsection    = 2.5
+minor-heading = 1.5
+panel         = 1.1      # 注记 / 命题 / 过程 / 练习（命题另加标签胶囊一半高度）
+figure        = 1.5      # 图前
+toc-part      = 2.5
+toc-chapter   = 2.5
+toc-section   = 1.0
+
+[rhythm.after]           # 组件下方 → block(below:)
+chapter       = 3.8      # 章带下沿；章内首节的上方也用它
+section       = 2.5
+subsection    = 1.75
+minor-heading = 1.5
+panel         = 1.1
+figure        = 1.6      # 图（含题注）与后文：明显大于图体↔题注，题注才跟得住图
+toc-part      = 2.5
+toc-chapter   = 1.0
+toc-section   = 1.0
+
+[rhythm.sequence]        # 序列中相邻两项的最终间隙，键为 "前一项-后一项"
+start-chapter   = 3.0
+chapter-heading = 3.6    # 章标题上方（含标题 inset）
+chapter-group   = 3.4
+chapter-item    = 3.15
+heading-group   = 2.2
+heading-item    = 1.95
+heading-chapter = 3.0
+group-group     = 2.2
+group-item      = 1.8
+group-heading   = 2.4
+group-chapter   = 3.0
+item-item       = 1.5
+item-heading    = 2.4
+item-group      = 2.2
+item-chapter    = 3.0
+matter-change   = 2.0    # 目录前置/正文/后置切换
+
+# ════════════════════════════════════════════════════════════════════════════
+# 组件级配置 —— 视觉参数（内边距、字号、线宽、颜色）
+# 外部垂直间距已移入 [rhythm] 占位，不在此重复。
+# ════════════════════════════════════════════════════════════════════════════
+
+[components]                 # radius 为各组件共用圆角
+radius = 2                   # pt
+
+# ── 封面与扉页 ──────────────────────────────────────────────────────────────
+# 只开放横向度量：字距、水平间隙、光学对齐。纵向位置、字号、装饰尺寸与波形/
+# 渐变美术数据仍是参考稿的固定版式，留在 src/cover.typ。
+#
+# 这里的数全是**字号倍数**，由 src/cover.typ 用“所在那一行”的字号相乘。
+# 不能写成 em：em 绑定在读取点的环境字号上，而封面各行的字号不同（56/20/12pt），
+# 环境字号是正文字号 10.5pt——旧版写死 em 时，所有间隙都被悄悄缩小了 12.5%。
+[components.cover]
+margin = 24                  # mm：封面版心到页边的横向距离
+
+[components.cover.tracking]  # 字距 = 该行字号 × 本值（0 = 不加字距）
+series    = 0.1
+edition   = 0.1
+title     = 0.06
+subtitle  = 0.06
+volume    = -0.05
+author    = 0
+role      = 0
+publisher = 0.06
+
+[components.cover.gap]       # 水平间隙 = 该行字号 × 本值
+series-bar   = 1.6           # 色条 ↔ 系列名、系列名 ↔ 细线（两处同一个槽宽）
+edition-pad  = 0.7           # 版次胶囊的左右内边距
+title-volume = 0.25          # 书名 ↔ 卷次
+author-name  = 1.0           # 同一行内著者名之间（原为一个全角空格）
+author-role  = 0.6           # 著者名 ↔ 角色标签
+
+# 光学对齐 = 该行字号 × 本值，正数右移、负数左移。补偿的是“字面”与“字身框”
+# 的边距：汉字字面的左边缘并不落在字身框上，字号越大偏得越多，所以它必须按
+# 各自字号的比例给，不能像旧版那样对 20pt 副标题和 12pt 著者共用同一个 4pt。
+# 负值 = 向左悬挂，让字面左缘对齐版心线（色条与版次胶囊的外缘也在那条线上）。
+[components.cover.optical]
+# 汉字首字的左字面边距约 0.02–0.06em（“数”偏小、“书”偏大），取中间值悬挂一半：
+# 换书名首字后残差在 0.4mm 内。要严格对齐，用 tools/covermetrics.py 量一次再调。
+title     = -0.03
+subtitle  = 0                # 20pt、12pt 的字面边距已在 0.2mm 内，不必补偿
+author    = 0
+publisher = 0
+
+# 扉页与封面共用上面的度量，这里只写差异项（缺的键继承封面）。
+[components.cover.titlepage]
+[components.cover.titlepage.tracking]
+title = 0.1                  # 扉页书名更小、更空，字距比封面宽
+[components.cover.titlepage.gap]
+title-volume = 0.4
+[components.cover.titlepage.optical]
+title = 0.078                # 卷次是西文数字时，数字左右字面边距很宽，居中会偏左约 1.1mm；
+                             # 改回 0 则卷次为汉字（上/中/下）时正好居中
+
+# ── 列表 ────────────────────────────────────────────────────────────────────
+[components.list]            # 单位：em（mark-baseline 为 pt）
+indent        = 0
+body-indent   = 0.85
+mark-size     = 0.7
+mark-baseline = -1           # pt
+
+# ── 表格 ────────────────────────────────────────────────────────────────────
+[components.table]           # 单位：em
+inset-x = 0.75
+inset-y = 0.75
+leading = 1.2
+spacing = 0.4
+
+# ── 图表题注 ────────────────────────────────────────────────────────────────
+[components.figure]          # 单位：em
+caption-gap        = 0.6     # 图体 ↔ 题注（Typst figure gap）
+caption-leading    = 0.6
+caption-number-gap = 0.6     # 题注编号 ↔ 题注文字（横向）
+
+# ── 脚注 ────────────────────────────────────────────────────────────────────
+[components.footnote]
+clearance     = 0.9         # em（脚注区 ↔ 正文；0.9 = 段距 1.5 的 60%）
+rule-length   = 24          # mm
+rule-tint     = 60          # %
+rule-gap      = 0.5         # em
+entry-gap     = 0.9         # em（与 entry-leading 同值：脚注条目之间 = 脚注内行距）
+entry-leading = 0.9         # em
+entry-spacing = 0.9         # em（与 entry-leading 同值：脚注内段落间距 = 行距）
+number-gap    = 0.5         # em
+number-column = 1.5         # em
+number-size   = 0.85        # em
+
+# ── 参考文献 ────────────────────────────────────────────────────────────────
+[components.bibliography]    # 单位：em（size 为相对正文字号的倍数）
+size          = 0.95         # 比正文小、比脚注（0.9）大
+leading       = 0.9          # 行间额外空隙（与脚注同值）
+entry-spacing = 1.2          # 条目间的最终段距；必须大于 leading
+number-column = 2.5          # 编号列宽；[1] 靠右，左侧自然留白
+number-gap    = 0.75         # 编号列与条目正文的间距
+inset-x       = 1.5          # 整块左右各缩进，形成比正文窄的版心
+
+# ── 行内标记 ────────────────────────────────────────────────────────────────
+[components.inline]
+highlight-pad = 0.25        # em
+
+[components.raw]
+size    = 1                 # em
+padding = 0.35              # em
+
+# ── 数学 ────────────────────────────────────────────────────────────────────
+[components.math]
+inline-size  = 1.05         # em
+display-size = 1            # em
+dmath-size   = 0.85         # em
+sup-size     = 0.75         # em
+sup-baseline = -4           # pt
+
+# ── 页眉 ────────────────────────────────────────────────────────────────────
+[components.header]
+height         = 12         # mm
+bleed          = 3          # mm
+gap            = 6          # mm
+size           = 9          # pt
+folio-size     = 10.5       # pt
+divider-width  = 1.5        # pt
+divider-height = 4          # mm
+tracking       = 0.05       # em
+divider-tint   = 55         # %
+number-gap     = 0.5        # em
+
+# ── 悬挂标题的编号-标题槽宽 ─────────────────────────────────────────────────
+[components.hanging-heading] # 单位：em
+gap = 0.75                   # 编号与标题之间的水平槽宽
+
+# ── 篇 ──────────────────────────────────────────────────────────────────────
+[components.part]
+number-size      = 1.5      # em
+number-tracking  = 0.1      # em
+title-tracking   = 0.05     # em
+rule-width       = 2        # pt
+rule-tint        = 50       # %
+title-pad-x      = 1        # em
+title-pad-bottom = 1.5      # em
+number-gap       = 4        # em（篇号与篇名的纵向 grid 槽）
+
+# ── 章 ──────────────────────────────────────────────────────────────────────
+[components.chapter]         # 单位：em
+title-tracking   = 0.05
+band-pad-top     = 0.5
+band-pad-bottom  = 1
+number-gap       = 1.25
+title-pad-bottom = 1.5
+number-shift     = 0.02     # 水平悬挂修正（正左 inset）
+
+# ── 目录 ────────────────────────────────────────────────────────────────────
+[components.toc]             # 单位：em；标 pt 的键按 pt 读取，勿按 em 归一化
+indent              = 2.5
+badge               = 1.5
+page-size           = 0.85
+page-size-plain     = 0.8
+part-number-gap     = 0.75
+part-tracking-pt    = 0.5   # pt（唯一以 pt 计的 tracking，归一化会放大 ~10×）
+chapter-number-gutter-em = 1  # em（有效槽宽 = gutter-em − trim-pt，theme 算）
+chapter-number-trim-pt   = 1  # pt
+section-number-gap  = 0.75
+section-leader-gap  = 0.25
+page-gap            = 0.75  # 标题 ↔ 页码（横向）
+
+# ── 节 ──────────────────────────────────────────────────────────────────────
+[components.section]
+number-size      = 1.85     # em
+number-baseline  = 0        # pt
+number-shift     = 0.08     # em（水平悬挂修正）
+rule-width       = 2.2      # pt
+rule-light-width = 1.8      # pt
+rule-tint        = 82       # %
+rule-inset-y     = 11.5     # pt（同时是装饰线偏移与布局高度，勿删）
+rule-pad-x       = 1.5      # pt
+bar-width        = 5        # pt
+bar-outset-left  = 1.4      # em
+bar-inset-y      = 0.15     # em
+
+# ── 小节 ────────────────────────────────────────────────────────────────────
+[components.subsection]
+number-size     = 1.25      # em
+number-shift    = 0.06      # em（水平悬挂修正）
+marker-scale-x  = 60        # %（几何缩放，非透明度）
+marker-scale-y  = 135       # %
+marker-size     = 2         # em
+marker-baseline = -2        # pt
+
+# ── 注记 ────────────────────────────────────────────────────────────────────
+[components.callout]
+fill-tint    = 92           # %
+stroke-width = 0.75         # pt
+stroke-tint  = 75           # %
+pad-x        = 1            # em
+pad-y        = 1            # em
+label-gap    = 1.25         # em
+body-leading = 1.35         # em
+body-spacing = 1.35         # em
+
+# ── 命题 ────────────────────────────────────────────────────────────────────
+[components.statement]
+fill-tint     = 94          # %
+stroke-width  = 1           # pt
+label-pad-x   = 0.5         # em
+label-pad-y   = 0.5         # em
+tab-gap       = 0.25        # em
+title-lighten = 72          # %
+title-darken  = 30          # %
+body-leading  = 1.5         # em
+body-spacing  = 1.5         # em
+pad-x         = 1.5         # em
+pad-y         = 1.5         # em
+inner-gap     = 1           # em（标签下沿 → 正文）
+label-inset   = 0.12        # em（光学对齐微调）
+
+# ── 过程 ────────────────────────────────────────────────────────────────────
+[components.process]
+fill-tint     = 93          # %
+bar-width     = 2           # pt
+pad-x         = 1           # em
+pad-y         = 1           # em
+pad-y-compact = 0.5         # em
+label-gap     = 0.75        # em
+body-leading  = 1.35        # em
+body-spacing  = 1.35        # em
+body-size     = 0.95        # em
+qed-size      = 0.75        # em
+
+# ── 练习 ────────────────────────────────────────────────────────────────────
+[components.practice]
+item-spacing    = 1.5       # em（练习框内题目间距；与框内行距同值，行距 = 段距）
+fill-tint       = 93        # %
+stroke-width    = 1         # pt
+header-pad-x    = 1         # em
+header-pad-y    = 0.5       # em
+header-gap      = 0.5       # em
+body-pad-x      = 1         # em
+body-pad-bottom = 1.25      # em
+body-top-trim   = 0.25      # em（负值抵消表头↔正文的隐式 par.spacing）
+body-leading    = 1.5       # em（练习正文行距；与题目间距同值，行距 = 段距）
+body-spacing    = 1.5       # em
+
+# ── 题目与小问 ──────────────────────────────────────────────────────────────
+[components.question]
+item-spacing      = 1.5     # em（复习题/习题中题目间距；与正文字体行距同值，行距 = 段距）
+indent            = 0       # em
+number-gap        = 0.6     # em
+sub-marker-column = 1.35    # em
+sub-gap           = 0.45    # em（小问标记列 ↔ 正文，横向）
+sub-list-gap      = 1.5     # em（题目正文 ↔ 小问列表；与行距同值）
+sub-item-gap      = 1.5     # em（小问之间；与行距同值）
+
+# ── 选择题 ──────────────────────────────────────────────────────────────────
+[components.choice]          # 单位：em
+above      = 0.35            # 题目正文 ↔ 选项
+gap        = 1.2             # 一行内选项之间的水平间距
+leading    = 1.5             # 选项内行距与选项行距共用同一个值：行距 = 段距
+marker-gap = 0.35            # 标记（A.）↔ 选项正文
+
+# ── 代码 ────────────────────────────────────────────────────────────────────
+[components.code]
+min-digits    = 2           # 整数（行号槽最少位数）
+size          = 0.8         # em
+gutter-gap    = 0.95        # em
+pad-left      = 0.67        # em
+pad-right     = 1.5         # em
+pad-top       = 1.5         # em
+pad-top-lang  = 2.5         # em
+pad-bottom    = 1.5         # em
+line-height-of-size = 1.4   # 比例 × code.size → 行盒高
+fill-tint     = 95          # %
+border-tint   = 85          # %
+border-width  = 0.5         # pt
+lang-offset-x = 0.5         # em
+lang-offset-y = -1.75       # em
+
+# ── 答案 ────────────────────────────────────────────────────────────────────
+[components.answer]          # 单位：em（heading-bar 为 pt）
+number-column      = 1.5
+part-column        = 1.3
+gap                = 0.3     # 列间距（横向）
+row-gap            = 1.5     # 单条答案内小问行距（与正文行距同值）
+chapter-size       = 1.45
+heading-bar        = 3.5     # pt
+heading-bar-outset = 0.9
+heading-bar-inset  = 0.15

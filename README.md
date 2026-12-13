@@ -14,6 +14,7 @@
 
 ## 版本
 
+- 未发布：配置拆成 `config.default.toml`（模板默认，只读参考）与 `config.toml`（本书差异，只写要覆盖的键），由 `theme.typ` 深合并；默认值只有一份，多本书各自只维护差异。
 - 1.1.0：支持 `typst init`。`typst.toml` 新增 `[template]`；模板源文件（`lib.typ`、`config.toml`、`src/`、起始 `main.typ` 与样书 `example.typ`）统一收进 `template/`，初始化后得到一个自带全部源码、可独立编译与改配置的书稿项目。
 - 1.0.1：修复无编号章中 `#section` / `#subsection` 报错；修复只有节标题的页面丢失书眉；无编号节起始页回退到章名。
 - 1.0：首个版本。
@@ -30,10 +31,11 @@ cd mybook
 typst compile main.typ
 ```
 
-`typst init` 会把 `template/` 整份复制到 `mybook/`：`lib.typ`、`config.toml`、`src/`
-和起始 `main.typ` 都成为项目自己的文件，之后编写不再依赖已安装的包，也不会被包的
-后续版本覆盖。先在 `config.toml` 里改书名、著者与版式，再照下面的骨架写正文；
-`example.typ` 是随项目复制的完整样书，可以随时参考或整份改写：
+`typst init` 会把 `template/` 整份复制到 `mybook/`：`lib.typ`、`config.default.toml`、
+`config.toml`、`src/` 和起始 `main.typ` 都成为项目自己的文件，之后编写不再依赖已安装
+的包，也不会被包的后续版本覆盖。`config.default.toml` 是模板默认值（只读参考），
+`config.toml` 只写本书要覆盖的键；先在 `config.toml` 里改书名、著者与版式，再照下面
+的骨架写正文。`example.typ` 是随项目复制的完整样书，可以随时参考或整份改写：
 
 ```typst
 #import "lib.typ": *
@@ -96,7 +98,8 @@ typst compile main.typ
 ├── template/           # typst init 时整份复制的模板
 │   ├── main.typ        # 起始书稿（初始化后的入口）
 │   ├── lib.typ         # 唯一公共门面（作者只 import 它）
-│   ├── config.toml     # 全部设计参数（唯一配置源）
+│   ├── config.default.toml # 模板默认设计参数（只读参考）
+│   ├── config.toml     # 本书差异：只写要覆盖的键
 │   ├── example.typ     # 样书正文（使用说明与模板展示）
 │   └── src/
 │       ├── theme.typ   # 唯一换算层：config → 带单位令牌（含配置校验）
@@ -215,8 +218,9 @@ Typst 的 `leading` 是**行盒之外的额外空隙**（不是 CSS 行高），
 
 ## 配置
 
-`config.toml` 是唯一配置源，值全是裸数字，单位在每段标题处注明并由
-`template/src/theme.typ` 显式换算。分组：
+配置分两层：`config.default.toml` 是模板默认值（只读参考），`config.toml` 写本书
+差异。值全是裸数字，单位在每段标题处注明并由 `template/src/theme.typ` 显式换算。
+分组：
 
 | 节 | 内容 |
 | --- | --- |
@@ -233,6 +237,29 @@ Typst 的 `leading` 是**行盒之外的额外空隙**（不是 CSS 行高），
 | `[components.cover]` | 封面/扉页的横向度量（字距、水平间隙、光学对齐、版心距离） |
 
 `theme.typ` 会校验配置：**缺键或拼错键会直接报错**，不会静默回退。
+
+### 两份配置
+
+`config.default.toml` 是模板默认值，保留完整键名、单位与注释，只读参考；
+`config.toml` 是本书配置，只写要覆盖的键。`theme.typ` 把后者深合并到前者之上：
+字典逐层合并，数组（如 `[[book.authors]]`）与标量整体替换。
+
+```toml
+# config.toml —— 本书只写差异
+[book]
+title = "计算方法"
+
+[[book.authors]]
+name = "庞承宙"
+role = "编"
+
+[components.footnote]
+clearance = 0.8
+```
+
+没写的键一律继承 `config.default.toml`；合并后的配置仍走同一套校验：缺键由默认值
+补齐，拼错键会报错并指出所在段。默认值只有一份，多本书共用时不必各存一份完整的
+配置文件。
 
 脚注区与正文的距离在 `[components.footnote].clearance`（em，相对正文字号）。
 默认 `0.9`，即正文段距（`[text].paragraph-gap`，默认 `1.5`）的 60%；调大让脚注
